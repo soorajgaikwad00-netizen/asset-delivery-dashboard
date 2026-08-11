@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asset Delivery Team Dashboard — June 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#14213d;--muted:#6b7890;--line:#e8edf5;--accent:#635bff;--accent2:#16a085;--danger:#ef5350;--shadow:0 10px 30px rgba(27,42,71,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+.app{display:flex;min-height:100vh}.sidebar{width:250px;background:#10182d;color:#cbd3e5;padding:28px 18px;position:fixed;inset:0 auto 0 0}
+.brand{font-weight:800;color:#fff;font-size:18px;margin:0 10px 32px}.brand span{color:#8f89ff}
+.nav{display:grid;gap:8px}.nav div{padding:12px 14px;border-radius:10px;font-size:13px}.nav .active{background:rgba(255,255,255,.1);color:#fff}
+.main{margin-left:250px;width:calc(100% - 250px);padding:28px 34px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.title h1{font-size:25px;margin:0 0 6px}.title p{margin:0;color:var(--muted);font-size:13px}
+select{background:#fff;border:1px solid var(--line);padding:11px 14px;border-radius:10px;color:var(--text);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:19px}.kpi .label{font-size:12px;color:var(--muted);font-weight:600}.kpi .value{font-size:28px;font-weight:800;margin:9px 0 4px}.kpi .sub{font-size:11px;color:var(--muted)}.green{color:var(--accent2)}.purple{color:var(--accent)}.red{color:var(--danger)}
+.row{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:16px}.row.equal{grid-template-columns:1fr 1fr}.card h3{font-size:14px;margin:0 0 16px}.chart{height:285px}.small{height:245px}.foot{font-size:11px;color:var(--muted);margin-top:22px}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-weight:600}.bar{height:7px;background:#edf0f7;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:8px}
+@media(max-width:950px){.sidebar{display:none}.main{margin:0;width:100%;padding:20px}.grid{grid-template-columns:repeat(2,1fr)}.row,.row.equal{grid-template-columns:1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;gap:15px;flex-direction:column}}
+</style></head>
+<body><div class="app">
+<aside class="sidebar"><div class="brand">Asset Delivery <span>360°</span></div><div class="nav"><div class="active">Overview</div><div>Delivery Performance</div><div>Team Performance</div><div>Agency Performance</div><div>Data Quality</div></div><div class="foot" style="position:absolute;bottom:22px;left:28px">Source: June 2026 workbook</div></aside>
+<main class="main">
+<div class="top"><div class="title"><h1>Asset Delivery Team Dashboard</h1><p>Monthly performance overview · June 2026</p></div><select><option>June 2026</option></select></div>
+<section class="grid">
+<div class="card kpi"><div class="label">RECEIVED</div><div class="value">107,528</div><div class="sub">Total requests received</div></div>
+<div class="card kpi"><div class="label">DELIVERED</div><div class="value green">82,381</div><div class="sub">76.6% of received</div></div>
+<div class="card kpi"><div class="label">OPENED</div><div class="value purple">40,532</div><div class="sub">49.2% of delivered</div></div>
+<div class="card kpi"><div class="label">CLICKED</div><div class="value">27,967</div><div class="sub">34.0% of delivered</div></div>
+</section>
+<div class="row"><div class="card"><h3>Weekly delivery & open rate</h3><div class="chart"><canvas id="weekly"></canvas></div></div><div class="card"><h3>Delivery funnel</h3><div class="chart"><canvas id="funnel"></canvas></div></div></div>
+<div class="row"><div class="card"><h3>Daily delivered volume</h3><div class="chart"><canvas id="daily"></canvas></div></div><div class="card"><h3>Delivery losses</h3><div class="chart"><canvas id="loss"></canvas></div></div></div>
+<div class="row equal"><div class="card"><h3>Employee performance</h3><table class="table"><thead><tr><th>Employee</th><th>Delivered</th><th style="width:32%">Share</th></tr></thead><tbody id="employees"></tbody></table></div>
+<div class="card"><h3>Top agencies</h3><table class="table"><thead><tr><th>Agency</th><th>Delivered</th><th style="width:32%">Share</th></tr></thead><tbody id="agencies"></tbody></table></div></div>
+<div class="foot">Interactive dashboard recreated from the supplied Excel dashboard calculations. Numbers are based on the workbook's June 2026 _dash_calc values.</div>
+</main></div>
+<script type="module">
+import {dashboardData as d} from './src/data.js';
+const fmt=n=>n.toLocaleString('en-IN'); const pct=n=>(n*100).toFixed(1)+'%';
+const labels=d.weeks.map(x=>x.label), delivered=d.weeks.map(x=>x.delivered), open=d.weeks.map(x=>x.openRate*100);
+new Chart(document.getElementById('weekly'),{type:'bar',data:{labels,datasets:[{label:'Delivered',data:delivered,borderRadius:6,yAxisID:'y'},{label:'Open %',data:open,type:'line',tension:.35,yAxisID:'r'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid:{color:'#edf0f6'}},r:{position:'right',beginAtZero:true,max:60,ticks:{callback:v=>v+'%'}}},plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('funnel'),{type:'bar',data:{labels:['Received','Delivered','Opened','Clicked'],datasets:[{data:[d.kpis.received,d.kpis.delivered,d.kpis.opened,d.kpis.clicked],borderRadius:6}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#edf0f6'}}}}});
+new Chart(document.getElementById('daily'),{type:'line',data:{labels:d.daily.map(x=>x[0]),datasets:[{label:'Delivered',data:d.daily.map(x=>x[1]),tension:.3,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#edf0f6'}}}}});
+new Chart(document.getElementById('loss'),{type:'doughnut',data:{labels:['Hard bounces','Soft bounces','Suppressed'],datasets:[{data:[d.kpis.hardBounces,d.kpis.softBounces,d.kpis.suppressed],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+const makeRows=(items,total)=>items.map(([name,n])=>`<tr><td>${name}</td><td>${fmt(n)}</td><td><div class="bar"><i style="width:${Math.min(100,n/total*100)}%"></i></div></td></tr>`).join('');
+document.getElementById('employees').innerHTML=makeRows(d.employees,d.kpis.delivered);
+document.getElementById('agencies').innerHTML=makeRows(d.agencies,d.kpis.delivered);
+</script></body></html>
